@@ -1,0 +1,20 @@
+<%- include('head') %>
+<p><strong><%= counts.stock %></strong> voitures en stock ·
+   <strong><%= counts.louer %></strong> à louer ·
+   <strong><%= counts.vendre %></strong> à vendre</p>
+<h1><%= title %></h1>
+<div class="grid">
+<% for (const car of cars) { %>
+  <article>
+    <% if (car.photo) { %><img src="/uploads/<%= car.photo %>" alt="<%= car.brand %> <%= car.model %>"><% } %>
+    <h2><%= car.brand %> <%= car.model %> (<%= car.year %>)</h2>
+    <p><%= car.mileage %> km · État : <%= car.state.replace('_', ' ') %></p>
+    <p>Statut : <%= car.status.replace('_', ' ') %></p>
+    <% if (car.price_sale && car.offer !== 'location') { %><p>Vente : <%= car.price_sale %></p><% } %>
+    <% if (car.price_day && car.offer !== 'vente') { %><p>Location : <%= car.price_day %> par jour</p><% } %>
+    <a href="/contact">Demander des informations</a>
+  </article>
+<% } %>
+</div>
+<% if (cars.length === 0) { %><p>Aucune voiture pour le moment.</p><% } %>
+<%- include('foot') %>

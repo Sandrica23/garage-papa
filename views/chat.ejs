@@ -1,0 +1,32 @@
+<%- include('head') %>
+<h1><%= admin ? 'Répondre au client' : 'Discuter avec Papa' %></h1>
+<% if (!conversationId) { %>
+  <form method="post" action="/contact">
+    <label>Votre nom <input name="name" required maxlength="80"></label>
+    <label>Téléphone ou e-mail <input name="contact" required maxlength="120"></label>
+    <button>Commencer</button>
+  </form>
+<% } else { %>
+  <ul id="messages"></ul>
+  <form id="send"><input id="text" maxlength="1000" autocomplete="off" required><button>Envoyer</button></form>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const list = document.getElementById('messages');
+    const add = (m) => {
+      const li = document.createElement('li');
+      li.textContent = (m.sender === 'papa' ? 'Papa : ' : 'Client : ') + m.body;
+      list.appendChild(li);
+    };
+    socket.on('connect', () => socket.emit('join', <%= conversationId %>));
+    socket.on('history', (all) => { list.textContent = ''; all.forEach(add); });
+    socket.on('message', add);
+    document.getElementById('send').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('text');
+      socket.emit('message', input.value);
+      input.value = '';
+    });
+  </script>
+<% } %>
+<%- include('foot') %>

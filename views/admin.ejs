@@ -1,0 +1,37 @@
+<%- include('head') %>
+<h1>Ajouter une voiture</h1>
+<form method="post" action="/admin/cars" enctype="multipart/form-data">
+  <label>Marque <input name="brand" required></label>
+  <label>Modèle <input name="model" required></label>
+  <label>Année <input type="number" name="year" min="1950" max="2100" required></label>
+  <label>Kilométrage <input type="number" name="mileage" min="0" required></label>
+  <label>État <select name="state">
+    <option value="neuf">neuf</option><option value="tres_bon">très bon</option>
+    <option value="bon">bon</option><option value="a_reparer">à réparer</option></select></label>
+  <label>Offre <select name="offer">
+    <option value="vente">vente</option><option value="location">location</option>
+    <option value="les_deux">les deux</option></select></label>
+  <label>Prix de vente <input type="number" name="price_sale" min="0"></label>
+  <label>Prix par jour <input type="number" name="price_day" min="0"></label>
+  <label>Photo <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+  <button>Ajouter</button>
+</form>
+<h1>Mes voitures</h1>
+<% for (const car of cars) { %>
+  <form method="post" action="/admin/cars/<%= car.id %>/status">
+    <%= car.brand %> <%= car.model %>
+    <select name="status">
+      <% for (const s of ['disponible','reservee','louee','vendue','en_reparation']) { %>
+        <option value="<%= s %>" <%= s === car.status ? 'selected' : '' %>><%= s.replace('_', ' ') %></option>
+      <% } %>
+    </select>
+    <button>Enregistrer</button>
+  </form>
+<% } %>
+<h1>Messages des clients</h1>
+<ul>
+<% for (const c of conversations) { %>
+  <li><a href="/admin/chat/<%= c.id %>"><%= c.client_name %> (<%= c.client_contact %>)</a></li>
+<% } %>
+</ul>
+<%- include('foot') %>
